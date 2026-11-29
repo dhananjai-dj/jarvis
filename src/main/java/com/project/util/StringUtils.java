@@ -20,12 +20,29 @@ public class StringUtils {
         return stringJoiner.toString();
     }
 
-    public static boolean isNotEmpty(String str){
+    public static boolean isNotEmpty(String str) {
         return str != null && !str.isBlank();
     }
 
-    public static boolean isEmpty(String str){
+    public static boolean isEmpty(String str) {
         return str == null || str.isBlank();
+    }
+
+    public static int parseInt(String number){
+       try{
+           return Integer.parseInt(number);
+       }catch (Exception e){
+
+       }
+       return 0;
+    }
+
+    public static double parseDouble(String number){
+        try{
+            return Double.parseDouble(number);
+        }catch (Exception e){
+        }
+        return 0d;
     }
 
 }

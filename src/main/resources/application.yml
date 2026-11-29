@@ -1,5 +1,8 @@
 spring:
   ai:
+    audio:
+      speech: openai
+      transcription: openai
     mcp:
       client:
         enabled: true
@@ -46,6 +49,17 @@ spring:
       api-key: ${GROQ_API_KEY}
       chat:
         model: qwen/qwen3.8-27b
+      audio:
+        speech:
+          options:
+            model: canopylabs/orpheus-v1-english
+            voice: troy
+            response-format: wav
+        transcription:
+          options:
+            model: whisper-large-v3-turbo
+            language: en
+            response-format: json
     model:
       embedding: none
     vectorstore:
@@ -91,16 +105,6 @@ logging:
     root: INFO
     io.modelcontextprotocol: DEBUG
 
-groq:
-  baseUrl: https://api.groq.com/openai/v1
-  key: ${GROQ_API_KEY}
-  transcriber:
-    endPoint: /audio/transcriptions
-    model: whisper-large-v3-turbo
-  synthesizer:
-    endPoint: /audio/speech
-    model: canopylabs/orpheus-v1-english
-    voice: troy
 
 jena:
   baseUrl: https://api.jina.ai/v1

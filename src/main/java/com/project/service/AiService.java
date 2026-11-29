@@ -4,6 +4,8 @@ import com.project.dto.JarvisResponse;
 import com.project.dto.ToolRunResult;
 import com.project.util.Constants;
 import com.project.util.RateLimiter;
+import com.project.util.StringUtils;
+import com.project.util.Synthesizer;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,6 +15,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 
 @Service
 public class AiService {
@@ -22,10 +25,12 @@ public class AiService {
     private final ChatClient secondaryAgent;
     private final ChatClient primaryAgent;
     private final RateLimiter rateLimiter;
+    private final Synthesizer synthesizer;
 
 
-    public AiService(RateLimiter rateLimiter, @Qualifier("primaryAgent") ChatClient primaryAgent, @Qualifier("secondaryAgent") ChatClient secondaryAgent) {
+    public AiService(RateLimiter rateLimiter, @Qualifier("primaryAgent") ChatClient primaryAgent, @Qualifier("secondaryAgent") ChatClient secondaryAgent, Synthesizer synthesizer) {
         this.rateLimiter = rateLimiter;
+        this.synthesizer = synthesizer;
         this.primaryAgent = primaryAgent;
         this.secondaryAgent = secondaryAgent;
     }
@@ -73,7 +78,7 @@ public class AiService {
 
 
     public <T> T executeLLMCall(ChatClient chatClient, String query, String prompt, List<ToolCallback> tools, Class<T> returnType) {
-        if(!rateLimiter.consume(query + prompt)){
+        if (!rateLimiter.consume(query + prompt)) {
             return null;
         }
         var promptSpec = chatClient.prompt()

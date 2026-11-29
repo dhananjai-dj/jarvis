@@ -8,6 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.mcp.SyncMcpToolCallback;
 import org.springframework.ai.tool.ToolCallback;
+import org.springframework.ai.tool.definition.ToolDefinition;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -17,11 +18,13 @@ public class ToolProvider {
 
     private static final Logger logger = LoggerFactory.getLogger(ToolProvider.class);
 
+    private final List<ToolCallback> internalTools;
     private final List<McpSyncClient> mcpSyncClients;
     private volatile Map<String, List<Tool>> serverToToolList = Map.of();
     private volatile Map<String, Map<String, ToolCallback>> serverTotoolsMap = Map.of();
 
-    public ToolProvider(List<McpSyncClient> mcpSyncClients) {
+    public ToolProvider(List<ToolCallback> internalTools, List<McpSyncClient> mcpSyncClients) {
+        this.internalTools = internalTools;
         this.mcpSyncClients = mcpSyncClients;
     }
 
@@ -49,6 +52,16 @@ public class ToolProvider {
                 logger.error("Error loading tools from MCP client", e);
             }
         }
+        List<Tool> internalToolList = new ArrayList<>();
+        Map<String, ToolCallback> internalMap = new HashMap<>();
+        for (ToolCallback toolCallback : internalTools) {
+            ToolDefinition toolDefinition = toolCallback.getToolDefinition();
+            Tool tool = new Tool(toolDefinition.name(), "Local", toolDefinition.description());
+            internalMap.put(toolDefinition.name(), toolCallback);
+            internalToolList.add(tool);
+        }
+        serverToToolList.put("Local", internalToolList);
+        serverToToolMap.put("Local", internalMap);
         this.serverTotoolsMap = Collections.unmodifiableMap(serverToToolMap);
         this.serverToToolList = Collections.unmodifiableMap(serverToToolList);
     }

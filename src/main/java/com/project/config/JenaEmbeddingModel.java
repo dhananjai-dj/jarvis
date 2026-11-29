@@ -76,7 +76,7 @@ public class JenaEmbeddingModel extends AbstractEmbeddingModel {
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(Map.of("model", model,
                             "task", "retrieval.passage",
-                            "instructions", content))
+                            "input", content))
                     .retrieve().body(EmbeddingResponse.class);
             if (embeddingResponse == null) {
                 return List.of();

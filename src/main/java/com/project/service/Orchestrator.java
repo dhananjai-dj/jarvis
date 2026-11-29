@@ -5,16 +5,20 @@ import com.project.dao.entities.Role;
 import com.project.dto.*;
 import com.project.util.Constants;
 import com.project.util.PiiMasker;
-import com.project.util.Transcriber;
 import com.project.util.StringUtils;
 import com.project.util.Synthesizer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.ai.openai.OpenAiAudioTranscriptionModel;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class Orchestrator {
@@ -24,25 +28,26 @@ public class Orchestrator {
     private final File errorMessageFile = new File("error_message.wav");
 
     private final AiService aiService;
-    private final Transcriber transcriber;
+    private final RAGService ragService;
     private final Synthesizer synthesizer;
     private final CacheService cacheService;
     private final SessionService sessionService;
     private final RecordingService recordingService;
     private final ConversationService conversationService;
     private final QueryExecutionService queryExecutionService;
+    private final OpenAiAudioTranscriptionModel transcriptionModel;
 
 
-    public Orchestrator(Transcriber transcriber, AiService aiService, Synthesizer synthesizer, QueryExecutionService queryExecutionService, CacheService cacheService, SessionService sessionService, ConversationService conversationService, RecordingService recordingService) {
+    public Orchestrator(AiService aiService, RAGService ragService, Synthesizer synthesizer, QueryExecutionService queryExecutionService, CacheService cacheService, SessionService sessionService, ConversationService conversationService, RecordingService recordingService, OpenAiAudioTranscriptionModel transcriptionModel) {
         this.aiService = aiService;
-        this.transcriber = transcriber;
+        this.ragService = ragService;
         this.synthesizer = synthesizer;
         this.cacheService = cacheService;
         this.sessionService = sessionService;
         this.recordingService = recordingService;
         this.conversationService = conversationService;
         this.queryExecutionService = queryExecutionService;
-
+        this.transcriptionModel = transcriptionModel;
     }
 
     public void respond(File wav, String sessionId, String filePath, boolean isNewSession) {
@@ -59,7 +64,7 @@ public class Orchestrator {
         );
         waitingThread.start();
         try {
-            String userQuery = transcriber.transcribes(wav);
+            String userQuery = transcriptionModel.transcribe(new FileSystemResource(wav));
             if (StringUtils.isEmpty(userQuery)) {
                 throw new RuntimeException("Empty transcriber response !!!");
             }
@@ -102,8 +107,9 @@ public class Orchestrator {
 
     public void saveSummary(String sessionId) {
         try {
-            String summary = getSessionSummary(sessionId);
-            sessionService.saveSessionSummary(sessionId, summary);
+            RAGRequest summary = getSessionSummary(sessionId);
+            sessionService.saveSessionSummary(sessionId, summary.content());
+            ragService.uploadFile(summary);
         } catch (Exception e) {
             logger.error("Error in saving the summary", e);
         }
@@ -163,13 +169,19 @@ public class Orchestrator {
         return previousConversation;
     }
 
-    private String getSessionSummary(String sessionId) {
-        String result = "Unable to save session";
+    private RAGRequest getSessionSummary(String sessionId) {
+        RAGRequest result = null;
         try {
             List<Conversation> conversationList = conversationService.getAllConversationOfTheSession(sessionId);
             if (conversationList != null) {
                 String combinedConversationString = StringUtils.parseConversationListToString(conversationList);
-                result = aiService.executeLLMCall(combinedConversationString, Constants.Prompts.SESSION_SUMMARY_INSTRUCTION, String.class);
+                String summary = aiService.executeLLMCall(combinedConversationString, Constants.Prompts.SESSION_SUMMARY_INSTRUCTION, String.class);
+                if (StringUtils.isNotEmpty(summary)) {
+                    Map<String, Object> metaData = new HashMap<>();
+                    metaData.put("sessionId", sessionId);
+                    metaData.put("Timestamp", LocalDateTime.now().toString());
+                    result = new RAGRequest(null, summary, metaData);
+                }
             }
         } catch (Exception e) {
             logger.error("Error in generating summary for the session with session Id {}", sessionId, e);
