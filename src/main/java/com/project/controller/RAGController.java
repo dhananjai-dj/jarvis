@@ -6,11 +6,9 @@ import com.project.service.RAGService;
 import com.project.util.StringUtils;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -37,7 +35,7 @@ public class RAGController {
     }
 
     @PostMapping("/search")
-    public Map<String, Object> search(SearchRequestInternal ragRequest){
+    public List<Map<String, Object>> search(@RequestBody SearchRequestInternal ragRequest){
         return rag.searchKnowledgeBase(ragRequest);
     }
 }
