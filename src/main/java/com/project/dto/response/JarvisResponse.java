@@ -1,4 +1,4 @@
-package com.project.dto;
+package com.project.dto.response;
 
 public record JarvisResponse(String result, boolean isToolCallingRequired, boolean isError) {
 

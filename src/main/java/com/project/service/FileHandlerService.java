@@ -1,6 +1,6 @@
 package com.project.service;
 
-import com.project.dto.FileActionRequest;
+import com.project.dto.requests.FileActionRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;

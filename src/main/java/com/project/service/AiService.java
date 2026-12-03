@@ -1,10 +1,9 @@
 package com.project.service;
 
-import com.project.dto.JarvisResponse;
-import com.project.dto.ToolRunResult;
+import com.project.dto.response.JarvisResponse;
+import com.project.dto.response.ToolRunResponse;
 import com.project.util.Constants;
 import com.project.util.RateLimiter;
-import com.project.util.StringUtils;
 import com.project.util.Synthesizer;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import org.slf4j.Logger;
@@ -15,7 +14,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.concurrent.atomic.AtomicReference;
 
 @Service
 public class AiService {
@@ -54,13 +52,13 @@ public class AiService {
         return JarvisResponse.defaultResponse();
     }
 
-    public ToolRunResult performToolCalling(String query, List<ToolCallback> tools) {
+    public ToolRunResponse performToolCalling(String query, List<ToolCallback> tools) {
         try {
-            return executeLLMCall(primaryAgent, query, Constants.Prompts.TOOL_EXECUTION_SYSTEM_INSTRUCTION, tools, ToolRunResult.class);
+            return executeLLMCall(primaryAgent, query, Constants.Prompts.TOOL_EXECUTION_SYSTEM_INSTRUCTION, tools, ToolRunResponse.class);
         } catch (Exception e) {
             logger.info("Error in performing tool calling {}", e.getMessage());
         }
-        return new ToolRunResult("Error in performing tool calling", true, true);
+        return new ToolRunResponse("Error in performing tool calling", true, true);
     }
 
     public <T> T executeLLMCall(String query, String prompt, Class<T> returnType) {

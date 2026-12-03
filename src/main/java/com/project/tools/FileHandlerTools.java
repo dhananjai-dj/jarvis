@@ -1,6 +1,6 @@
 package com.project.tools;
 
-import com.project.dto.FileActionRequest;
+import com.project.dto.requests.FileActionRequest;
 import com.project.service.FileHandlerService;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;

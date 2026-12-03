@@ -3,7 +3,7 @@ package com.project.service;
 import com.project.dao.entities.Conversation;
 import com.project.dao.entities.Role;
 import com.project.dao.repositories.ConversationRepository;
-import com.project.dto.JarvisResponse;
+import com.project.dto.response.JarvisResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;

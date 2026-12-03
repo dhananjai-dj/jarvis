@@ -1,6 +1,6 @@
 package com.project.config;
 
-import com.project.dto.EmbeddingResponse;
+import com.project.dto.response.EmbeddingResponse;
 import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

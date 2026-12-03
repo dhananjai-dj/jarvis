@@ -1,6 +1,8 @@
 package com.project.service;
 
 import com.project.dto.*;
+import com.project.dto.response.JarvisResponse;
+import com.project.dto.response.ToolRunResponse;
 import com.project.util.Constants;
 import com.project.util.StringUtils;
 import com.project.util.ToolProvider;
@@ -86,9 +88,9 @@ public class QueryExecutionService {
             }
 
             String executionQuery = combine(history, task + stepContext(done));
-            ToolRunResult toolRunResult = aiService.performToolCalling(executionQuery, tools);
-            logger.info("Tool result {}", toolRunResult);
-            return new JarvisResponse(toolRunResult.finalText(), true, toolRunResult.isFailed());
+            ToolRunResponse toolRunResponse = aiService.performToolCalling(executionQuery, tools);
+            logger.info("Tool result {}", toolRunResponse);
+            return new JarvisResponse(toolRunResponse.finalText(), true, toolRunResponse.isFailed());
         } catch (Exception e) {
             logger.error("Error in executing step [{}]", task, e);
             return JarvisResponse.defaultResponse();

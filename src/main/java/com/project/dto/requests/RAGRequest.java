@@ -1,4 +1,4 @@
-package com.project.dto;
+package com.project.dto.requests;
 
 import org.springframework.web.multipart.MultipartFile;
 

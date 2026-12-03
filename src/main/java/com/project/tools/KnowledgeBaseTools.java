@@ -1,6 +1,6 @@
 package com.project.tools;
 
-import com.project.dto.SearchRequestInternal;
+import com.project.dto.requests.SearchRequestInternal;
 import com.project.service.RAGService;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
