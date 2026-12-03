@@ -56,12 +56,12 @@ public class ToolProvider {
         Map<String, ToolCallback> internalMap = new HashMap<>();
         for (ToolCallback toolCallback : internalTools) {
             ToolDefinition toolDefinition = toolCallback.getToolDefinition();
-            Tool tool = new Tool(toolDefinition.name(), "Local", toolDefinition.description());
+            Tool tool = new Tool(toolDefinition.name(), "Jarvis", toolDefinition.description());
             internalMap.put(toolDefinition.name(), toolCallback);
             internalToolList.add(tool);
         }
-        serverToToolList.put("Local", internalToolList);
-        serverToToolMap.put("Local", internalMap);
+        serverToToolList.put("Jarvis", internalToolList);
+        serverToToolMap.put("Jarvis", internalMap);
         this.serverTotoolsMap = Collections.unmodifiableMap(serverToToolMap);
         this.serverToToolList = Collections.unmodifiableMap(serverToToolList);
     }

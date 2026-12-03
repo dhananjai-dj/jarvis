@@ -10,6 +10,7 @@ import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,9 +27,11 @@ public class RAGService {
 
 
     private final VectorStore vectorStore;
+    private final ObjectMapper objectMapper;
 
-    public RAGService(VectorStore vectorStore) {
+    public RAGService(VectorStore vectorStore, ObjectMapper objectMapper) {
         this.vectorStore = vectorStore;
+        this.objectMapper = objectMapper;
     }
 
 
@@ -82,6 +85,27 @@ public class RAGService {
                     "metadata", document.getMetadata()));
         }
         return results;
+    }
+
+    public String searchKnowledgeBase(String toolInput) {
+        try {
+            SearchRequest searchRequest = objectMapper
+                    .readValue(toolInput, SearchRequestInternal.class)
+                    .getSearchRequest();
+            logger.info("Search Request values {}", searchRequest.toString());
+            List<Document> similarDocuments = vectorStore.similaritySearch(searchRequest);
+            List<Map<String, Object>> results = new ArrayList<>();
+            for (Document document : similarDocuments) {
+                results.add(Map.of(
+                        "content", Objects.toString(document.getText(), ""),
+                        "metadata", document.getMetadata()));
+            }
+            logger.info("Response from tool {}", results);
+            return objectMapper.writeValueAsString(Map.of("results", results));
+        } catch (Exception e) {
+            logger.error("Error in fetching data from Vector DataBase", e);
+            return "{\"error\":\"knowledge base search failed\"}";
+        }
     }
 
 }
