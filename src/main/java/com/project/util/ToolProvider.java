@@ -126,7 +126,7 @@ public class ToolProvider {
                     kept.add(b);
                 }
 
-                if (kept.size() == 1 && kept.get(0) instanceof Map<?, ?> only) {
+                if (kept.size() == 1 && kept.getFirst() instanceof Map<?, ?> only) {
                     out.remove(combiner);
                     for (Map.Entry<?, ?> en : only.entrySet()) {
                         out.putIfAbsent(String.valueOf(en.getKey()), en.getValue());

@@ -52,9 +52,9 @@ public class AiService {
         return JarvisResponse.defaultResponse();
     }
 
-    public ToolRunResponse performToolCalling(String query, List<ToolCallback> tools) {
+    public ToolRunResponse performToolCalling(String query, List<ToolCallback> tools, String prompt) {
         try {
-            return executeLLMCall(primaryAgent, query, Constants.Prompts.TOOL_EXECUTION_SYSTEM_INSTRUCTION, tools, ToolRunResponse.class);
+            return executeLLMCall(primaryAgent, query, prompt, tools, ToolRunResponse.class);
         } catch (Exception e) {
             logger.info("Error in performing tool calling {}", e.getMessage());
         }

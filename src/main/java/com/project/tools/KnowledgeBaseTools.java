@@ -1,6 +1,6 @@
 package com.project.tools;
 
-import com.project.dto.requests.SearchRequestInternal;
+import com.project.dto.SearchRequestInternal;
 import com.project.service.RAGService;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
@@ -13,7 +13,7 @@ public class KnowledgeBaseTools {
     @Bean("KnowledgeBaseSearch")
     ToolCallback getToolForKbSearch(RAGService ragService) {
         ToolDefinition toolDefinition = ToolDefinition.builder()
-                .name("KnowledgeBaseSearch")
+                .name("knowledge-base")
                 .description("Search the internal knowledge base")
                 .inputSchema(SearchRequestInternal.getSchema())
                 .build();

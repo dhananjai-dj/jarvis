@@ -1,7 +1,7 @@
 package com.project.service;
 
 import com.project.dto.requests.RAGRequest;
-import com.project.dto.requests.SearchRequestInternal;
+import com.project.dto.SearchRequestInternal;
 import com.project.util.FileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

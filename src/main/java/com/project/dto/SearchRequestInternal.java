@@ -1,4 +1,4 @@
-package com.project.dto.requests;
+package com.project.dto;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.databind.JsonNode;

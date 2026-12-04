@@ -80,7 +80,8 @@ public class QueryExecutionService {
     private JarvisResponse executeStep(String history, String task, List<StepResult> done, String mcpName) {
         try {
             String routerQuery = combine(history, task);
-            List<ToolCallback> tools = getToolsToPerformAction(routerQuery, mcpName);
+            StringBuilder instructionSet = new StringBuilder();
+            List<ToolCallback> tools = getToolsToPerformAction(routerQuery, mcpName, instructionSet);
 
             if (tools.isEmpty()) {
                 JarvisResponse chat = aiService.getResponseFromAiAgent(routerQuery, Constants.Prompts.PRIMARY_AGENT_SYSTEM_INSTRUCTION);
@@ -88,7 +89,7 @@ public class QueryExecutionService {
             }
 
             String executionQuery = combine(history, task + stepContext(done));
-            ToolRunResponse toolRunResponse = aiService.performToolCalling(executionQuery, tools);
+            ToolRunResponse toolRunResponse = aiService.performToolCalling(executionQuery, tools, instructionSet.toString());
             logger.info("Tool result {}", toolRunResponse);
             return new JarvisResponse(toolRunResponse.finalText(), true, toolRunResponse.isFailed());
         } catch (Exception e) {
@@ -136,7 +137,7 @@ public class QueryExecutionService {
         return sb.append(')').toString();
     }
 
-    private List<ToolCallback> getToolsToPerformAction(String query, String mcpName) {
+    private List<ToolCallback> getToolsToPerformAction(String query, String mcpName, StringBuilder instructionSet) {
         try {
             if (StringUtils.isEmpty(mcpName) || "NONE".equalsIgnoreCase(mcpName)) {
                 return List.of();
@@ -145,6 +146,7 @@ public class QueryExecutionService {
                     .map(tool -> tool.name() + ": " + tool.description())
                     .collect(Collectors.joining("\n"));
             ToolIdentifier toolIdentifier = aiService.executeLLMCall(query, Constants.Prompts.TOOL_IDENTIFIER.formatted(catalog), ToolIdentifier.class);
+            instructionSet.append(Constants.buildToolExecutionPrompt(toolIdentifier.mcpName(), List.of(toolIdentifier.toolList().split(","))));
             logger.info("Tool Identifier response {}", toolIdentifier);
             List<String> toolKeys = Arrays.stream(toolIdentifier.toolList().split(","))
                     .map(String::strip)

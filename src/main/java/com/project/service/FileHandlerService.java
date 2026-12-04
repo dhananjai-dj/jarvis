@@ -114,7 +114,7 @@ public class FileHandlerService {
         String message = "Unable to create the folder right now";
         try {
             FileActionRequest fileActionRequest = objectMapper.convertValue(toolInput, FileActionRequest.class);
-            Path path = Path.of(ALLOWED_ROOT_DIRECTORY + fileActionRequest.path());
+            Path path = Path.of(ALLOWED_ROOT_DIRECTORY + fileActionRequest.path() + fileActionRequest.folderName());
             Files.createDirectories(path);
             isSuccess = true;
             message = "Folder has been created successfully";
