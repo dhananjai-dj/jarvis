@@ -37,7 +37,7 @@ public class Miscellaneous {
         List<ToolCallback> list = Arrays.stream(provider.getToolCallbacks())
                 .filter(tc -> wanted.contains(tc.getToolDefinition().name()))
                 .toList();
-        return aiService.performToolCalling(query, list).finalText();
+        return aiService.performToolCalling(query, list, "ci").finalText();
     }
 
     @GetMapping("/list/tool")

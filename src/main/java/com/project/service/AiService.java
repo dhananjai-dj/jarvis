@@ -11,6 +11,7 @@ import org.springframework.ai.tool.ToolCallback;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -73,7 +74,7 @@ public class AiService {
 
     public <T> T executeLLMCall(ChatClient chatClient, String query, String prompt, List<ToolCallback> tools, Class<T> returnType) {
         if (!rateLimiter.consume(query + prompt)) {
-            return null;
+            throw  new RuntimeException("Limit reached !!!");
         }
         var promptSpec = chatClient.prompt()
                 .system(prompt)

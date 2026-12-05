@@ -2,7 +2,7 @@ package com.project.service;
 
 import com.project.dto.*;
 import com.project.dto.response.JarvisResponse;
-import com.project.dto.response.StepResult;
+import com.project.dto.response.StepResponse;
 import com.project.dto.response.ToolRunResponse;
 import com.project.util.Constants;
 import com.project.util.StringUtils;
@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -37,7 +38,7 @@ public class QueryExecutionService {
     public JarvisResponse processUserQuery(String combined, String userQuery, String history) {
         JarvisResponse result;
         try {
-            JarvisResponse first = aiService.getResponseFromAiAgent(combined, Constants.Prompts.PRIMARY_AGENT_SYSTEM_INSTRUCTION);
+            JarvisResponse first = aiService.getResponseFromAiAgent(combined, Constants.Prompts.PRIMARY_AGENT_SYSTEM_INSTRUCTION.formatted(LocalDateTime.now().toString()));
             if (!first.isToolCallingRequired()) {
                 result = first;
             } else {
@@ -55,11 +56,11 @@ public class QueryExecutionService {
         List<TaskList.Task> tasks = taskList.tasks();
         logger.info("Action plan has {} step(s): {}", tasks.size(), tasks);
 
-        List<StepResult> done = new ArrayList<>();
+        List<StepResponse> done = new ArrayList<>();
         for (int i = 0; i < tasks.size(); i++) {
             TaskList.Task task = tasks.get(i);
             JarvisResponse response = executeStep(history, task.description(), done, task.mcpName());
-            done.add(new StepResult(task, response));
+            done.add(new StepResponse(task, response));
             logger.info("Step {}/{} [{}] -> {}", i + 1, tasks.size(), task, response);
             if (response.isError()) {
                 break;
@@ -71,21 +72,21 @@ public class QueryExecutionService {
     private TaskList planTasks(String combined, String userQuery) {
         try {
             Set<String> serverName = toolProvider.getTools().keySet();
-            return aiService.executeLLMCall(combined, Constants.Prompts.TASK_PLANNER.formatted(serverName), TaskList.class);
+            return aiService.executeLLMCall(combined, Constants.Prompts.TASK_PLANNER.formatted(serverName, LocalDateTime.now().toString()), TaskList.class);
         } catch (Exception e) {
             logger.error("Error in planning tasks, falling back to a single step", e);
         }
         return TaskList.getSingleTask(userQuery);
     }
 
-    private JarvisResponse executeStep(String history, String task, List<StepResult> done, String mcpName) {
+    private JarvisResponse executeStep(String history, String task, List<StepResponse> done, String mcpName) {
         try {
             String routerQuery = combine(history, task);
             StringBuilder instructionSet = new StringBuilder();
             List<ToolCallback> tools = getToolsToPerformAction(routerQuery, mcpName, instructionSet);
 
             if (tools.isEmpty()) {
-                JarvisResponse chat = aiService.getResponseFromAiAgent(routerQuery, Constants.Prompts.PRIMARY_AGENT_SYSTEM_INSTRUCTION);
+                JarvisResponse chat = aiService.getResponseFromAiAgent(routerQuery, Constants.Prompts.PRIMARY_AGENT_SYSTEM_INSTRUCTION.formatted(LocalDateTime.now().toString()));
                 return chat.isToolCallingRequired() ? new JarvisResponse(NO_TOOL_REPLY, true, true) : chat;
             }
 
@@ -99,7 +100,7 @@ public class QueryExecutionService {
         }
     }
 
-    private JarvisResponse composeReply(String userQuery, List<TaskList.Task> tasks, List<StepResult> done) {
+    private JarvisResponse composeReply(String userQuery, List<TaskList.Task> tasks, List<StepResponse> done) {
         if (tasks.size() == 1) {
             return done.getFirst().response();
         }
@@ -117,7 +118,7 @@ public class QueryExecutionService {
                     input.append("   Status: NOT ATTEMPTED\n");
                 }
             }
-            reply = aiService.executeLLMCall(input.toString(), Constants.Prompts.REPLY_COMPOSER, String.class);
+            reply = aiService.executeLLMCall(input.toString(), Constants.Prompts.REPLY_COMPOSER.formatted(LocalDateTime.now().toString()), String.class);
         } catch (Exception e) {
             logger.error("Error in composing the final reply", e);
         }
@@ -127,7 +128,7 @@ public class QueryExecutionService {
         return new JarvisResponse(reply.strip(), true, anyError);
     }
 
-    private String stepContext(List<StepResult> done) {
+    private String stepContext(List<StepResponse> done) {
         if (done.isEmpty()) {
             return "";
         }
@@ -146,7 +147,7 @@ public class QueryExecutionService {
             String catalog = toolProvider.getTools(mcpName).stream()
                     .map(tool -> tool.name() + ": " + tool.description())
                     .collect(Collectors.joining("\n"));
-            ToolIdentifier toolIdentifier = aiService.executeLLMCall(query, Constants.Prompts.TOOL_IDENTIFIER.formatted(catalog), ToolIdentifier.class);
+            ToolIdentifier toolIdentifier = aiService.executeLLMCall(query, Constants.Prompts.TOOL_IDENTIFIER.formatted(catalog, LocalDateTime.now().toString()), ToolIdentifier.class);
             instructionSet.append(Constants.buildToolExecutionPrompt(toolIdentifier.mcpName(), List.of(toolIdentifier.toolList().split(","))));
             logger.info("Tool Identifier response {}", toolIdentifier);
             List<String> toolKeys = Arrays.stream(toolIdentifier.toolList().split(","))

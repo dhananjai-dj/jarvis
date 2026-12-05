@@ -9,6 +9,7 @@ import org.springframework.data.redis.core.HashOperations;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,7 +33,7 @@ public class CacheService {
             conversationList.add(conversation);
             if (conversationList.size() > 20) {
                 String combinedConversationString = StringUtils.parseConversationListToString(conversationList);
-                Conversation combinedConversation = aiService.executeLLMCall(combinedConversationString, Constants.Prompts.CONVERSATION_SUMMARY_INSTRUCTION, Conversation.class);
+                Conversation combinedConversation = aiService.executeLLMCall(combinedConversationString, Constants.Prompts.CONVERSATION_SUMMARY_INSTRUCTION.formatted(LocalDateTime.now().toString()), Conversation.class);
                 cacheMap.put(Constants.CONVERSATION_CACHE_KEY, sessionId, List.of(combinedConversation));
                 return combinedConversation;
             } else {

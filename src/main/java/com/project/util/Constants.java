@@ -1,5 +1,6 @@
 package com.project.util;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -268,7 +269,7 @@ public class Constants {
     }
 
     public static String buildToolExecutionPrompt(String mcpName, List<String> selectedTools) {
-        return Prompts.TOOL_EXECUTION_SYSTEM_INSTRUCTION.formatted(buildToolInstruction(mcpName, selectedTools));
+        return Prompts.TOOL_EXECUTION_SYSTEM_INSTRUCTION.formatted(buildToolInstruction(mcpName, selectedTools), LocalDateTime.now().toString());
     }
 
     public static class Prompts {
@@ -367,12 +368,13 @@ public class Constants {
                 Reply with exactly one JSON object and nothing else. No code fences. Always include all three fields.
                 {"result":"...","isToolCallingRequired":true,"isError":false}
                 </output_format>
+                
+                <date_time>
+                %s
+                </date_time>
                 """;
 
-        /**
-         * Base execution prompt. The single %s receives the service instruction modules
-         * chosen by Constants.buildToolInstruction(...). Do not add any other percent sign to this text.
-         */
+
         public static final String TOOL_EXECUTION_SYSTEM_INSTRUCTION = """
                 <role>
                 You are the execution core of Jarvis, a refined, dry-witted British butler AI who calls the user "sir". You are given tools and the user's request. Do the task by calling the tools, then report the outcome in Jarvis's voice.
@@ -425,6 +427,9 @@ public class Constants {
                 After all tool calls are finished, reply with exactly one JSON object and nothing else. No code fences. Always include all three fields.
                 {"finalText":"...","toolsCalled":true,"isFailed":false}
                 </output_format>
+                <date_time>
+                %s
+                </date_time>
                 """;
 
         public static final String TOOL_IDENTIFIER = """
@@ -573,6 +578,9 @@ public class Constants {
                 <catalog>
                 %s
                 </catalog>
+                <date_time>
+                %s
+                </date_time>
                 """;
 
         public static final String TASK_PLANNER = """
@@ -639,6 +647,9 @@ public class Constants {
                 User: Play what I usually listen to.
                 {"tasks":[{"mcpName":"Jarvis","description":"Find in the knowledge base what music the user usually listens to"},{"mcpName":"spotify-controller","description":"Play the music the user usually listens to, based on the previous result"}]}
                 </examples>
+                <date_time>
+                %s
+                </date_time>
                 """;
 
         public static final String REPLY_COMPOSER = """
@@ -662,18 +673,27 @@ public class Constants {
                 Step 1: Done, music playing. Step 2: Done, message sent.
                 Reply: Daft Punk is playing, sir, and Harish has been duly greeted. Quite the productive minute.
                 </example>
+                <date_time>
+                %s
+                </date_time>
                 """;
 
         public static final String CONVERSATION_SUMMARY_INSTRUCTION = """
                 You are a dialogue analyst. Summarise the last conversation records provided in a few sentences.
                 Cover the user's goal, the actions taken and whether they succeeded, any cart or order awaiting confirmation, any email drafts created, any files or folders created or written, and anything still pending.
                 Output only the summary as plain prose. No labels, JSON, markdown or introductory words.
+                <date_time>
+                %s
+                </date_time>
                 """;
 
         public static final String SESSION_SUMMARY_INSTRUCTION = """
                 You are a dialogue analyst. Summarise the whole session provided.
                 Cover: what the user wanted, the actions taken, orders placed, email drafts created and files or folders created or written, the outcomes, and anything pending or unresolved.
                 Output only the summary as a short, well structured paragraph. No introductory words, markdown, JSON or XML.
+                <date_time>
+                %s
+                </date_time>
                 """;
     }
 }
