@@ -2,9 +2,7 @@ package com.project.service;
 
 import com.project.dto.response.JarvisResponse;
 import com.project.dto.response.ToolRunResponse;
-import com.project.util.Constants;
 import com.project.util.RateLimiter;
-import com.project.util.Synthesizer;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,12 +21,10 @@ public class AiService {
     private final ChatClient secondaryAgent;
     private final ChatClient primaryAgent;
     private final RateLimiter rateLimiter;
-    private final Synthesizer synthesizer;
 
 
-    public AiService(RateLimiter rateLimiter, @Qualifier("primaryAgent") ChatClient primaryAgent, @Qualifier("secondaryAgent") ChatClient secondaryAgent, Synthesizer synthesizer) {
+    public AiService(RateLimiter rateLimiter, @Qualifier("primaryAgent") ChatClient primaryAgent, @Qualifier("secondaryAgent") ChatClient secondaryAgent) {
         this.rateLimiter = rateLimiter;
-        this.synthesizer = synthesizer;
         this.primaryAgent = primaryAgent;
         this.secondaryAgent = secondaryAgent;
     }
