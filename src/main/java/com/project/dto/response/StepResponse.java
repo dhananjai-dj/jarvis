@@ -1,6 +1,6 @@
-package com.project.dto;
+package com.project.dto.response;
 
-import com.project.dto.response.JarvisResponse;
+import com.project.dto.TaskList;
 
 public record StepResult(TaskList.Task task, JarvisResponse response) {}
 

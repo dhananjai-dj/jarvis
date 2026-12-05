@@ -1,7 +1,7 @@
 package com.project.controller;
 
 import com.project.dto.requests.RAGRequest;
-import com.project.dto.SearchRequestInternal;
+import com.project.dto.requests.SearchRequestInternal;
 import com.project.service.RAGService;
 import com.project.util.StringUtils;
 import org.springframework.http.MediaType;
