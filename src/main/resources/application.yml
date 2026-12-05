@@ -38,6 +38,12 @@ spring:
               env:
                 PATH: /opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin
                 HOME: /Users/dhananjai_dj
+            tavely:
+              command: npx
+              args: ["-y", "tavily-mcp"]
+              env:
+                API_KEY: ${TAVELY_API_KEY}
+
     google:
       genai:
         api-key: ${GEMINI_API_KEY}
