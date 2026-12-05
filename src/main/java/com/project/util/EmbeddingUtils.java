@@ -13,12 +13,12 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class FileUtils {
+public class EmbeddingUtils {
 
     private static final Set<String> validExtensions = Set.of(".md", ".txt", ".pdf", ".doc", ".ppt");
     private static final Pattern HEADER = Pattern.compile("(?m)^## \\[(.+?)\\] (.+)$");
     private static final Pattern META = Pattern.compile("(?m)^meta: (.+)$");
-    private static final Logger logger = LoggerFactory.getLogger(FileUtils.class);
+    private static final Logger logger = LoggerFactory.getLogger(EmbeddingUtils.class);
 
     public static List<Document> extractStringFromFile(String fileName, byte[] bytes, Map<String, Object> metaData) {
         try {

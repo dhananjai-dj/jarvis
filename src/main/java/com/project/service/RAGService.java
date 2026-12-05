@@ -2,7 +2,7 @@ package com.project.service;
 
 import com.project.dto.requests.RAGRequest;
 import com.project.dto.requests.SearchRequestInternal;
-import com.project.util.FileUtils;
+import com.project.util.EmbeddingUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
@@ -46,7 +46,7 @@ public class RAGService {
             byte[] bytes = file.getBytes();
             String fileName = file.getOriginalFilename();
             uploadExecutor.submit(() -> {
-                List<Document> documents = FileUtils.extractStringFromFile(fileName, bytes, metaData);
+                List<Document> documents = EmbeddingUtils.extractStringFromFile(fileName, bytes, metaData);
                 if (!documents.isEmpty()) {
                     uploadDocuments(documents);
                 }
