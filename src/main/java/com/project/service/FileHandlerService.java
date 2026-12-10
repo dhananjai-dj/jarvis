@@ -18,7 +18,6 @@ public class FileHandlerService {
 
     private static final Logger logger = LoggerFactory.getLogger(FileHandlerService.class);
     private static final String ALLOWED_ROOT_DIRECTORY = "/Users/dhananjai_dj/Documents/jarvis/jarvis_playground/";
-    private static final Path ROOT_FOLDER = Path.of(ALLOWED_ROOT_DIRECTORY);
 
     private final ObjectMapper objectMapper;
 

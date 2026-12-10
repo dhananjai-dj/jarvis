@@ -79,9 +79,9 @@ public class QueryExecutionService {
         return TaskList.getSingleTask(userQuery);
     }
 
-    private JarvisResponse executeStep(String history, String task, List<StepResponse> done, String mcpName) {
+    private JarvisResponse executeStep(String history, String taskDescription, List<StepResponse> done, String mcpName) {
         try {
-            String routerQuery = combine(history, task);
+            String routerQuery = combine(history, taskDescription);
             StringBuilder instructionSet = new StringBuilder();
             List<ToolCallback> tools = getToolsToPerformAction(routerQuery, mcpName, instructionSet);
 
@@ -90,12 +90,12 @@ public class QueryExecutionService {
                 return chat.isToolCallingRequired() ? new JarvisResponse(NO_TOOL_REPLY, true, true) : chat;
             }
 
-            String executionQuery = combine(history, task + stepContext(done));
+            String executionQuery = combine(history, taskDescription + stepContext(done));
             ToolRunResponse toolRunResponse = aiService.performToolCalling(executionQuery, tools, instructionSet.toString());
             logger.info("Tool result {}", toolRunResponse);
             return new JarvisResponse(toolRunResponse.finalText(), true, toolRunResponse.isFailed());
         } catch (Exception e) {
-            logger.error("Error in executing step [{}]", task, e);
+            logger.error("Error in executing step [{}]", taskDescription, e);
             return JarvisResponse.defaultResponse();
         }
     }
