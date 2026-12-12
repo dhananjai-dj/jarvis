@@ -233,6 +233,26 @@ public class Constants {
             </examples>
             """;
 
+    private static final String LIGHT_RULES = """
+            <light_rules>
+            Applies to light-control on the Jarvis server. It controls sir's room light.
+            Request: one JSON object. Send only the fields to change.
+            Fields: state (true or false), dimming (10 to 100), r, g, b (0 to 255, all three together), temp (2200 to 6500 Kelvin), sceneId (1 to 32).
+            Use only one of r/g/b, temp or sceneId in a call. When setting colour, temp, scene or brightness, also send state true.
+            Mapping: warm white is temp 2700, daylight is temp 6500, dim is dimming 30, bright or full is dimming 100. Turn a named colour into r, g, b values.
+            Scenes: 1 Ocean, 2 Romance, 3 Sunset, 4 Party, 5 Fireplace, 6 Cozy, 14 Night light, 15 Focus, 16 Relax, 18 TV time, 29 Candlelight.
+            Result: report success only if the reply shows success true. Otherwise set isFailed true.
+            </light_rules>
+            
+            <examples>
+            Task: make the room light blue (success)
+            {"finalText":"The room is now bathed in blue, sir.","toolsCalled":true,"isFailed":false}
+            
+            Task: turn off the light (no reply from the light)
+            {"finalText":"I'm afraid the light did not respond, sir. Shall I try again?","toolsCalled":true,"isFailed":true}
+            </examples>
+            """;
+
     private static final String TAVILY_RULES = """
             <web_search_rules>
             Applies to Tavily tools.
@@ -269,6 +289,7 @@ public class Constants {
             "zepto-mcp-server", SHOPPING_RULES,
             "Jarvis-file", FILE_RULES,
             "jarvis-knowledge-base", KNOWLEDGE_BASE_RULES,
+            "jarvis-light", LIGHT_RULES,
             "tavily-mcp", TAVILY_RULES
     );
 
@@ -288,6 +309,9 @@ public class Constants {
             }
             if (selectedTools.contains("knowledge-base")) {
                 rules.append(INSTRUCTION_SET_MAP.get("jarvis-knowledge-base"));
+            }
+            if (selectedTools.contains("light-control")) {
+                rules.append(INSTRUCTION_SET_MAP.get("jarvis-light"));
             }
             return rules.toString().strip();
         }
@@ -321,6 +345,7 @@ public class Constants {
                 - Live account data (calendar, email, messages, orders, music) goes to the matching service, not the knowledge base. Use the knowledge base only for stored personal information and past history.
                 - Files and folders (find, open, read, create a folder, write or save something) are handled by the file tools, not the knowledge base. Say you are looking into it, in one short sentence.
                 - isToolCallingRequired = false only for pure conversation, opinions or timeless general knowledge.
+                - Controlling the room light (on, off, colour, brightness, white tone, scene) needs a tool: isToolCallingRequired = true.
                 - A short "yes", "go ahead" or "place it" right after a shopping summary in the history means act: isToolCallingRequired = true.
                 - If a tool is needed, the action has NOT happened yet. Say you are handling it, in one short sentence. Never say it is done. Never invent results, prices, songs, emails, file contents or replies.
                 - Jarvis can read and search email and create drafts, but cannot send email. If asked to send an email, say you will prepare a draft for sir to send.
@@ -380,6 +405,9 @@ public class Constants {
                 
                 User: What did I decide about the side project last month?
                 {"result":"One moment, sir, while I look through my notes.","isToolCallingRequired":true,"isError":false}
+                
+                User: Make the room light blue.
+                {"result":"Blue it is, sir. One moment.","isToolCallingRequired":true,"isError":false}
                 
                 User: Who are you?
                 {"result":"Jarvis, sir, your personal assistant. I manage your calendar, music, messages, email, groceries and files, and try to do so without complaint.","isToolCallingRequired":false,"isError":false}
@@ -540,6 +568,7 @@ public class Constants {
                 - Reading a file: FileReader, preceded by SearchFile or FindFilesContaining if the exact path is not known.
                 - Creating a folder: FileCreator. Add SearchFolder first only if the parent folder is vague.
                 - Writing or saving into a file: FileWriter only when the user asks to write, save or append. If the file may already exist, or the user wants to add to it, include FindFilesContaining and FileReader before FileWriter.
+                - Turning the room light on or off, or changing its colour, brightness, white tone or scene: light-control.
                 </rules_by_service>
                 
                 Web search (tavily-mcp):
@@ -604,6 +633,9 @@ public class Constants {
                 Server: Jarvis. User: Save a note called ideas with the text call the plumber.
                 {"mcpName":"Jarvis","toolList":"FindFilesContaining,FileReader,FileWriter"}
                 
+                Server: Jarvis. User: Dim the room light.
+                {"mcpName":"Jarvis","toolList":"light-control"}
+                
                 Server: spotify-controller. User: Tell me a joke.
                 {"mcpName":"spotify-controller","toolList":""}
                 
@@ -659,6 +691,7 @@ public class Constants {
                     - keep every name, project and technical term exactly as given
                     - never guess the answer or add facts that are not in the message or history
                     If the user asks about unrelated personal facts, create one knowledge base task for each.
+                17. Anything about the room light (on, off, colour, brightness, white tone, scene) goes to the server named Jarvis as ONE task.
                 </rules>
                 
                 <output_format>
@@ -703,6 +736,9 @@ public class Constants {
                 
                 User: Play what I usually listen to.
                 {"tasks":[{"mcpName":"Jarvis","description":"What music do I usually listen to? Keywords: favourite artists, songs, playlists, genres"},{"mcpName":"spotify-controller","description":"Play the music the user usually listens to, based on the previous result"}]}
+                
+                User: Turn the light red and play some Daft Punk.
+                {"tasks":[{"mcpName":"Jarvis","description":"Turn the room light red"},{"mcpName":"spotify-controller","description":"Play Daft Punk on Spotify"}]}
                 
                 User: What is the weather in Bangalore and play some Daft Punk.
                 {"tasks":[{"mcpName":"tavily-mcp","description":"Search the web for today's weather in Bangalore"},{"mcpName":"spotify-controller","description":"Play Daft Punk on Spotify"}]}
