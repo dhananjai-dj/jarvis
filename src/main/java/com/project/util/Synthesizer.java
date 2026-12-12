@@ -71,7 +71,13 @@ public class Synthesizer {
             try (AudioInputStream audioInputStream = AudioSystem.getAudioInputStream(file)) {
                 AudioFormat audioFormat = audioInputStream.getFormat();
                 DataLine.Info info = new DataLine.Info(SourceDataLine.class, audioFormat);
-                speaker = (SourceDataLine) AudioSystem.getLine(info);
+                for (Mixer.Info mixerInfo : AudioSystem.getMixerInfo()) {
+                    Mixer mixer = AudioSystem.getMixer(mixerInfo);
+                    String name = mixerInfo.getName().toLowerCase();
+                    if ((name.contains("noise") || name.contains("macbook")) && mixer.isLineSupported(info)) {
+                        speaker = (SourceDataLine) mixer.getLine(info);
+                    }
+                }
                 speaker.open(audioFormat);
                 speaker.start();
 

@@ -38,6 +38,7 @@ public class QueryExecutionService {
     public JarvisResponse processUserQuery(String combined, String userQuery, String history) {
         JarvisResponse result;
         try {
+            logger.info("Combined summary {}", combined);
             JarvisResponse first = aiService.getResponseFromAiAgent(combined, Constants.Prompts.PRIMARY_AGENT_SYSTEM_INSTRUCTION.formatted(LocalDateTime.now().toString()));
             if (!first.isToolCallingRequired()) {
                 result = first;

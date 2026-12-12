@@ -5,12 +5,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import javax.sound.sampled.AudioInputStream;
-import javax.sound.sampled.AudioFileFormat;
-import javax.sound.sampled.AudioFormat;
-import javax.sound.sampled.AudioSystem;
-import javax.sound.sampled.DataLine;
-import javax.sound.sampled.TargetDataLine;
+import javax.sound.sampled.*;
 import java.io.File;
 
 @Service
@@ -34,7 +29,13 @@ public class RecordingService {
             outputFile.getParentFile().mkdirs();
             AudioFormat format = new AudioFormat(16000.0f, 16, 1, true, false);
             DataLine.Info info = new DataLine.Info(TargetDataLine.class, format);
-            microphone = (TargetDataLine) AudioSystem.getLine(info);
+            for (Mixer.Info mixerInfo : AudioSystem.getMixerInfo()) {
+                Mixer mixer = AudioSystem.getMixer(mixerInfo);
+                String name = mixerInfo.getName().toLowerCase();
+                if (name.contains("macbook") && mixer.isLineSupported(info)) {
+                    microphone = (TargetDataLine) mixer.getLine(info);
+                }
+            }
             microphone.open(format);
             microphone.start();
             recording = true;
