@@ -56,6 +56,8 @@ public class TelegramBotService {
                     String replyResponse = orchestrator.handleUserQuery(telegramSessionId, userQuery).result();
                     String response = sendTelegramReply(replyResponse);
                     logger.info("Replied to the query {} with response {} with status {}", command, replyResponse, response);
+                }else{
+                    logger.info("No new request came!!!");
                 }
             } catch (Exception e) {
                 logger.error("Error in processing telegram task {}", e.getMessage());
@@ -71,9 +73,10 @@ public class TelegramBotService {
         List<String> commands = new ArrayList<>();
         try {
             String response = makeTelegramCall("getUpdates", Map.of("offset", offset, "timeout", 30));
-            String innerJson = objectMapper.readTree(response).get("message").asString();
-            JsonNode telegramPayload = objectMapper.readTree(innerJson);
-            JsonNode results = telegramPayload.get("result");
+            JsonNode results = parseJsonNode(response);
+            if (results == null || results.isEmpty()) {
+                return null;
+            }
             for (JsonNode update : results) {
                 offset = update.path("update_id").asLong() + 1;
                 JsonNode message = update.path("message");
@@ -106,6 +109,17 @@ public class TelegramBotService {
             logger.error("Error in making TelegramCall {}", e.getMessage());
         }
         return objectMapper.writeValueAsString(Map.of("status", status, "message", message));
+    }
+
+    private JsonNode parseJsonNode(String response) {
+        try {
+            String innerJson = objectMapper.readTree(response).get("message").asString();
+            JsonNode telegramPayload = objectMapper.readTree(innerJson);
+            return telegramPayload.get("result");
+        } catch (Exception e) {
+            logger.error("Error in parsing JsonNode {}", e.getMessage());
+            return null;
+        }
     }
 
 }
