@@ -116,7 +116,7 @@ public class Orchestrator {
         }
     }
 
-    private JarvisResponse handleUserQuery(String sessionId, String userQuery) {
+    public JarvisResponse handleUserQuery(String sessionId, String userQuery) {
         String history = getHistoryBlock(sessionId);
         String combined = combine(history, userQuery);
         JarvisResponse result = queryExecutionService.processUserQuery(combined, userQuery, history);
@@ -125,7 +125,7 @@ public class Orchestrator {
     }
 
 
-    private void saveUserConversation(String sessionId, String userQuery, String filePath) {
+    public void saveUserConversation(String sessionId, String userQuery, String filePath) {
         Conversation userConversation = Conversation.builder()
                 .isLLMSuccess(false)
                 .message(userQuery)

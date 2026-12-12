@@ -1,6 +1,7 @@
 package com.project.service;
 
 import com.project.util.StringUtils;
+import org.aspectj.weaver.ast.Or;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -22,25 +23,27 @@ public class TelegramBotService {
     private static final Logger logger = LoggerFactory.getLogger(TelegramBotService.class);
 
     private long offset = 0;
+    private String telegramSessionId = "";
 
 
     private final RestClient restClient;
     private final ObjectMapper objectMapper;
-    private final QueryExecutionService queryExecutionService;
+    private final Orchestrator orchestrator;
 
 
     @Value("${communication.telegram.ownerId}")
     private String telegramOwnerId;
 
 
-    public TelegramBotService(ObjectMapper objectMapper, @Qualifier("telegramRestClient") RestClient restClient, QueryExecutionService queryExecutionService) {
+    public TelegramBotService(ObjectMapper objectMapper, @Qualifier("telegramRestClient") RestClient restClient, Orchestrator orchestrator) {
         this.restClient = restClient;
         this.objectMapper = objectMapper;
-        this.queryExecutionService = queryExecutionService;
+        this.orchestrator = orchestrator;
     }
 
     @EventListener(ApplicationReadyEvent.class)
     public void start() {
+        telegramSessionId = "telegram:" + System.currentTimeMillis();
         Thread.ofPlatform().name("telegram-bot").start(this::process);
     }
 
@@ -50,7 +53,8 @@ public class TelegramBotService {
                 String command = getUpdate();
                 if (command != null && !command.isEmpty()) {
                     String userQuery = String.join("\n", command);
-                    String replyResponse = queryExecutionService.processUserQuery(userQuery, userQuery, "").result();
+                    orchestrator.saveUserConversation(telegramSessionId, userQuery, null);
+                    String replyResponse = orchestrator.handleUserQuery(telegramSessionId, userQuery).result();
                     String response = sendTelegramReply(replyResponse);
                     logger.info("Replied to the query {} with response {} with status {}", command, replyResponse, response);
                 }
