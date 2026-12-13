@@ -15,7 +15,7 @@ import java.util.Map;
 @Service
 public class RoomGadgetsService {
 
-    private static final String BULB_IP = "10.211.188.154";
+    private static final String BROADCAST_IP = "192.168.1.255";
     private static final Integer BULB_PORT = 38899;
     private static final Logger logger = LoggerFactory.getLogger(RoomGadgetsService.class);
     private final ObjectMapper objectMapper;
@@ -42,8 +42,9 @@ public class RoomGadgetsService {
         try {
             try (DatagramSocket datagramSocket = new DatagramSocket()) {
                 datagramSocket.setSoTimeout(3000);
+                datagramSocket.setBroadcast(true);
                 byte[] data = command.getBytes(StandardCharsets.UTF_8);
-                InetAddress address = InetAddress.getByName(BULB_IP);
+                InetAddress address = InetAddress.getByName(BROADCAST_IP);
                 datagramSocket.send(new DatagramPacket(data, data.length, address, BULB_PORT));
 
                 DatagramPacket reply = new DatagramPacket(new byte[1024], 1024);
