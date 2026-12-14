@@ -76,6 +76,7 @@ public class Synthesizer {
                     String name = mixerInfo.getName().toLowerCase();
                     if ((name.contains("noise") || name.contains("macbook")) && mixer.isLineSupported(info)) {
                         speaker = (SourceDataLine) mixer.getLine(info);
+                        break;
                     }
                 }
                 speaker.open(audioFormat);

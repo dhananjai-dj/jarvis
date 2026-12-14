@@ -124,3 +124,5 @@ communication:
     baseUrl: https://api.telegram.org/bot
     ownerId: ${TELEGRAM_USER_ID}
     botToken: ${TELEGRAM_BOT_TOKEN}
+  websocket:
+    x-api-key: ${WEBSOCKET_API_KEY}
