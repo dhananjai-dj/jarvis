@@ -126,3 +126,4 @@ communication:
     botToken: ${TELEGRAM_BOT_TOKEN}
   websocket:
     x-api-key: ${WEBSOCKET_API_KEY}
+  voice-detector: /Users/dhananjai_dj/dev/vosk-model-small-en-us-0.15

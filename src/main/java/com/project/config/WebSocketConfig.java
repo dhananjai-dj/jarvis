@@ -22,6 +22,6 @@ public class WebSocketConfig implements WebSocketConfigurer {
 
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
-        registry.addHandler(new AudioHandler(apiKey, orchestrator), "/ws/audio");
+        registry.addHandler(new AudioHandler(apiKey, null, orchestrator), "/ws/audio");
     }
 }
