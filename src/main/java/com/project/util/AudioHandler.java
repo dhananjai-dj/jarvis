@@ -52,10 +52,14 @@ public class AudioHandler extends BinaryWebSocketHandler {
         ByteBuffer buf = message.getPayload();
         byte[] chunk = new byte[buf.remaining()];
         buf.get(chunk);
+        if (orchestrator.isSpeaking()) {
+            return;
+        }
         String filePath = Constants.RECORDING_PATH_PREFIX + sessionId + "/" + count.get() + Constants.INPUT_RECORDING_FILE_NAME;
         Path path = audioListener.feed(chunk, filePath);
-        if(path != null){
-         orchestrator.respond(path.toFile(), sessionId, filePath, isNewSession.get());
+        if (path != null) {
+            orchestrator.respond(path.toFile(), sessionId, path.getParent().toString(), isNewSession.get());
+            count.set(count.get() + 1);
         }
     }
 

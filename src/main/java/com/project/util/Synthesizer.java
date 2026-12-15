@@ -6,18 +6,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.ai.audio.tts.TextToSpeechModel;
 import org.springframework.ai.audio.tts.TextToSpeechPrompt;
 import org.springframework.ai.audio.tts.TextToSpeechResponse;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClient;
 
 import javax.sound.sampled.*;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashMap;
-import java.util.Map;
 
 @Service
 public class Synthesizer {
@@ -32,6 +26,11 @@ public class Synthesizer {
     private SourceDataLine speaker;
 
     private volatile boolean stopRequested = false;
+    private volatile boolean speaking = false;
+
+    public boolean isSpeaking() {
+        return speaking;
+    }
 
     public Synthesizer(TextToSpeechModel textToSpeechModel) {
         this.textToSpeechModel = textToSpeechModel;
@@ -66,6 +65,7 @@ public class Synthesizer {
     }
 
     public void speak(File file) {
+        this.speaking = true;
         try {
             resetStop();
             try (AudioInputStream audioInputStream = AudioSystem.getAudioInputStream(file)) {
@@ -95,6 +95,8 @@ public class Synthesizer {
 
         } catch (Exception e) {
             logger.error("Error in replying, {}", e.getMessage());
+        }finally {
+            this.speaking = false;
         }
     }
 

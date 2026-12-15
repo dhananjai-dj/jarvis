@@ -106,6 +106,10 @@ public class Orchestrator {
         synthesizer.stopSpeaking();
     }
 
+    public boolean isSpeaking() {
+        return synthesizer.isSpeaking();
+    }
+
     public void saveSummary(String sessionId) {
         try {
             RAGRequest summary = getSessionSummary(sessionId);
