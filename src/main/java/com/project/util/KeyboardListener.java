@@ -15,6 +15,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 
 @Service
+@Deprecated
 public class KeyboardListener implements CommandLineRunner, NativeKeyListener {
 
     private static final Logger logger = LoggerFactory.getLogger(KeyboardListener.class);
