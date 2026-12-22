@@ -21,6 +21,14 @@ spring:
               env:
                 PATH: /opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin
                 HOME: /Users/dhananjai_dj
+            health-connect:
+              command: npx
+              args: [ "-y", "google-health-mcp-unofficial@0.8.0" ]
+              env:
+                GOOGLE_HEALTH_PRIVACY_MODE: structured
+                GOOGLE_HEALTH_CLIENT_ID: ${GOOGLE_HEALTH_CLIENT_ID}
+                GOOGLE_HEALTH_CLIENT_SECRET: ${GOOGLE_HEALTH_CLIENT_SECRET}
+                GOOGLE_HEALTH_REDIRECT_URI: ${GOOGLE_HEALTH_REDIRECT_URI}
             spotify:
               command: node
               args:
