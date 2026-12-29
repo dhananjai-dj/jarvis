@@ -21,14 +21,12 @@ spring:
               env:
                 PATH: /opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin
                 HOME: /Users/dhananjai_dj
-            health-connect:
+            google-sheets:
               command: npx
-              args: [ "-y", "google-health-mcp-unofficial@0.8.0" ]
+              args: [ "-y", "@mcp-z/mcp-sheets" ]
               env:
-                GOOGLE_HEALTH_PRIVACY_MODE: structured
-                GOOGLE_HEALTH_CLIENT_ID: ${GOOGLE_HEALTH_CLIENT_ID}
-                GOOGLE_HEALTH_CLIENT_SECRET: ${GOOGLE_HEALTH_CLIENT_SECRET}
-                GOOGLE_HEALTH_REDIRECT_URI: ${GOOGLE_HEALTH_REDIRECT_URI}
+                PATH: /opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin
+                HOME: /Users/dhananjai_dj
             spotify:
               command: node
               args:
