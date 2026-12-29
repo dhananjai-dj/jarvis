@@ -48,7 +48,7 @@ spring:
               command: npx
               args: [ "-y", "tavily-mcp" ]
               env:
-                API_KEY: ${TAVELY_API_KEY}
+                TAVILY_API_KEY: ${TAVELY_API_KEY}
 
     google:
       genai:
