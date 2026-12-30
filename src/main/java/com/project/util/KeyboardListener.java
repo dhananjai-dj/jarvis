@@ -77,7 +77,7 @@ public class KeyboardListener implements CommandLineRunner, NativeKeyListener {
                 logger.info("Recording stopped. Transcribing...");
                 var wav = orchestrator.stopRecording(sessionId, count.get());
                 byte[] audioBytes = Files.readAllBytes(wav.toPath());
-                String filePath = Constants.S3_PATH_PREFIX + sessionId + "/" + count.get() + "/";
+                String filePath = sessionId + "/" + count.get() + "/";
                 Resource audio = new ByteArrayResource(audioBytes) {
                     @Override
                     public String getFilename() {

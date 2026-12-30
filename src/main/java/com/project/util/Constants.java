@@ -16,7 +16,6 @@ public class Constants {
     public static final String OUTPUT_RECORDING_FILE_NAME = "tts-output.wav";
 
     public static final String RECORDING_PATH_PREFIX = "/Users/dhananjai_dj/Documents/jarvis/recordings/";
-    public static final String S3_PATH_PREFIX = "/recordings/";
 
     private static final String GMAIL_RULES = """
             <email_rules>
