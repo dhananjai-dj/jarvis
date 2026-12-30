@@ -12,12 +12,8 @@ import org.springframework.stereotype.Service;
 import javax.sound.sampled.*;
 import java.io.ByteArrayInputStream;
 import java.io.File;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.concurrent.Executor;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 @Service
 public class Synthesizer {
@@ -34,7 +30,6 @@ public class Synthesizer {
     private volatile boolean speaking = false;
     private volatile boolean stopRequested = false;
 
-    private final ExecutorService uploadExecutor = Executors.newSingleThreadExecutor();
 
     public boolean isSpeaking() {
         return speaking;
@@ -83,8 +78,7 @@ public class Synthesizer {
                 return;
             }
             String objectKey = folderPath + "/" + Constants.OUTPUT_RECORDING_FILE_NAME;
-            logger.info("passing to upload");
-            uploadExecutor.submit(() -> uploadExecutor.submit(() -> s3Service.uploadFile(objectKey, "audio/wav", audioBytes)));
+            s3Service.uploadAudioFile(objectKey, audioBytes);
             speak(audioBytes);
         } catch (Exception e) {
             logger.error("Error in synthesizing {}", e.getMessage(), e);

@@ -12,8 +12,8 @@ public class Constants {
 
     public static final String CONVERSATION_CACHE_KEY = "REDIS_CONVERSATION_CACHE";
 
-    public static final String INPUT_RECORDING_FILE_NAME = "/stt-input.wav";
-    public static final String OUTPUT_RECORDING_FILE_NAME = "/tts-output.wav";
+    public static final String INPUT_RECORDING_FILE_NAME = "stt-input.wav";
+    public static final String OUTPUT_RECORDING_FILE_NAME = "tts-output.wav";
 
     public static final String RECORDING_PATH_PREFIX = "/Users/dhananjai_dj/Documents/jarvis/recordings/";
 

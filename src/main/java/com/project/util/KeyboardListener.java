@@ -8,8 +8,12 @@ import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -72,8 +76,16 @@ public class KeyboardListener implements CommandLineRunner, NativeKeyListener {
             try {
                 logger.info("Recording stopped. Transcribing...");
                 var wav = orchestrator.stopRecording(sessionId, count.get());
+                byte[] audioBytes = Files.readAllBytes(wav.toPath());
                 boolean sessionState = isNewSession.getAndSet(false);
-                new Thread(() -> orchestrator.respond(wav, sessionId, Constants.RECORDING_PATH_PREFIX + sessionId + "/" + count.get(), sessionState)).start();
+                String filePath = Constants.RECORDING_PATH_PREFIX + sessionId + "/" + count.get() + "/" + Constants.INPUT_RECORDING_FILE_NAME;
+                Resource audio = new ByteArrayResource(audioBytes) {
+                    @Override
+                    public String getFilename() {
+                        return "audio.wav";
+                    }
+                };
+                new Thread(() -> orchestrator.respond(audio, null, sessionId, filePath, sessionState)).start();
                 recording.set(false);
             } catch (Exception e) {
                 logger.error("Error in stopping the recording {}", e.getMessage());

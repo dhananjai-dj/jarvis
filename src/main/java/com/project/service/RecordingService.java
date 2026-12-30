@@ -7,6 +7,8 @@ import org.springframework.stereotype.Service;
 
 import javax.sound.sampled.*;
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class RecordingService {
@@ -20,13 +22,12 @@ public class RecordingService {
 
     private File outputFile = null;
 
-    public synchronized void startRecording(String filePath) {
+    public synchronized void startRecording() {
         try {
             if (recording) {
                 throw new IllegalStateException("Already recording");
             }
-            outputFile = new File(filePath + Constants.INPUT_RECORDING_FILE_NAME);
-            outputFile.getParentFile().mkdirs();
+            outputFile = new File(Constants.INPUT_RECORDING_FILE_NAME);
             AudioFormat format = new AudioFormat(16000.0f, 16, 1, true, false);
             DataLine.Info info = new DataLine.Info(TargetDataLine.class, format);
             for (Mixer.Info mixerInfo : AudioSystem.getMixerInfo()) {

@@ -341,7 +341,7 @@ public class AudioListener {
 
     private void fileHandler(byte[] pcm, String sessionId) {
         int index = count.incrementAndGet();
-        String filePath = Constants.RECORDING_PATH_PREFIX + sessionId + "/" + index
+        String filePath = Constants.RECORDING_PATH_PREFIX + sessionId + "/" + index + "/"
                 + Constants.INPUT_RECORDING_FILE_NAME;
         Path wav = Path.of(filePath);
         try {

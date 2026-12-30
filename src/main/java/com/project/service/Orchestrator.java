@@ -1,5 +1,6 @@
 package com.project.service;
 
+import com.google.common.io.Files;
 import com.project.dao.entities.Conversation;
 import com.project.dao.entities.Role;
 import com.project.dto.requests.RAGRequest;
@@ -11,7 +12,9 @@ import com.project.util.Synthesizer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.openai.OpenAiAudioTranscriptionModel;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
@@ -29,6 +32,7 @@ public class Orchestrator {
     private final File errorMessageFile = new File("error_message.wav");
 
     private final AiService aiService;
+    private final S3Service s3Service;
     private final RAGService ragService;
     private final Synthesizer synthesizer;
     private final CacheService cacheService;
@@ -39,8 +43,9 @@ public class Orchestrator {
     private final OpenAiAudioTranscriptionModel transcriptionModel;
 
 
-    public Orchestrator(AiService aiService, RAGService ragService, Synthesizer synthesizer, QueryExecutionService queryExecutionService, CacheService cacheService, SessionService sessionService, ConversationService conversationService, RecordingService recordingService, OpenAiAudioTranscriptionModel transcriptionModel) {
+    public Orchestrator(AiService aiService, S3Service s3Service, RAGService ragService, Synthesizer synthesizer, QueryExecutionService queryExecutionService, CacheService cacheService, SessionService sessionService, ConversationService conversationService, RecordingService recordingService, OpenAiAudioTranscriptionModel transcriptionModel) {
         this.aiService = aiService;
+        this.s3Service = s3Service;
         this.ragService = ragService;
         this.synthesizer = synthesizer;
         this.cacheService = cacheService;
@@ -52,6 +57,10 @@ public class Orchestrator {
     }
 
     public void respond(File wav, String sessionId, String filePath, boolean isNewSession) {
+        respond(null, wav, sessionId, filePath, isNewSession);
+    }
+
+    public void respond(Resource audio, File wav, String sessionId, String filePath, boolean isNewSession) {
         synthesizer.resetStop();
         Thread waitingThread = new Thread(
                 () -> {
@@ -65,7 +74,14 @@ public class Orchestrator {
         );
         waitingThread.start();
         try {
-            String userQuery = transcriptionModel.transcribe(new FileSystemResource(wav));
+            String userQuery;
+            if (audio != null) {
+                userQuery = transcriptionModel.transcribe(audio);
+                s3Service.uploadAudioFile(filePath, audio.getContentAsByteArray());
+            } else {
+                userQuery = transcriptionModel.transcribe(new FileSystemResource(wav));
+                s3Service.uploadAudioFile(filePath, Files.toByteArray(wav));
+            }
             if (StringUtils.isEmpty(userQuery)) {
                 throw new RuntimeException("Empty transcriber response !!!");
             }
@@ -74,7 +90,7 @@ public class Orchestrator {
                 sessionService.createSession(sessionId, userQuery);
             }
 
-            saveUserConversation(sessionId, userQuery, filePath + Constants.INPUT_RECORDING_FILE_NAME);
+            saveUserConversation(sessionId, userQuery, filePath);
 
             JarvisResponse llmOutput = handleUserQuery(sessionId, userQuery);
             logger.info("Output from ml: {}", llmOutput);
@@ -93,7 +109,7 @@ public class Orchestrator {
 
     public void startRecording(String sessionId, int conversationCount) {
         logger.info("Recording started for the session {} with conversation of count {}", sessionId, conversationCount);
-        recordingService.startRecording(Constants.RECORDING_PATH_PREFIX + sessionId + "/" + conversationCount);
+        recordingService.startRecording();
     }
 
     public File stopRecording(String sessionId, int conversationCount) {
