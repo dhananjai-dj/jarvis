@@ -57,16 +57,7 @@ public class Orchestrator {
 
     public void respond(Object object, String sessionId, String filePath) {
         synthesizer.resetStop();
-        Thread waitingThread = new Thread(
-                () -> {
-                    try {
-                        Thread.sleep(5000);
-                        synthesizer.playWaitingMessage();
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                    }
-                }
-        );
+        Thread waitingThread = getWaitingThread();
         waitingThread.start();
         try {
             String userQuery = getUserQuery(filePath, object);
@@ -125,6 +116,19 @@ public class Orchestrator {
                 .filePath(filePath)
                 .build();
         conversationService.saveConversation(userConversation);
+    }
+
+    private Thread getWaitingThread() {
+        return new Thread(
+                () -> {
+                    try {
+                        Thread.sleep(5000);
+                        synthesizer.playWaitingMessage();
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                }
+        );
     }
 
     private String getUserQuery(String filePath, Object object) {
