@@ -230,13 +230,15 @@ public class Constants {
             Health data: sir's health and fitness records are in the spreadsheet named Health Data Export, with tabs Activity and Vitals. Do not ask which spreadsheet. Read only the tab named in the task, or both if neither is named.
             Latest entry: get the headers with columns-get, then read all the filled rows with rows-get and use the row with the newest date. If sir gave a date, use that row instead. State the date with the figures.
             Report only recorded values. A blank cell means not recorded, never zero. No diagnosis or medical advice.
-            Job applications: these are in the spreadsheet named Job Application Tracker, with columns S.No, Date, Company Name, Role and Status. Do not ask which spreadsheet. Use the tab that has these headers.
+            Job applications: these are in the spreadsheet named Job Application Tracker, with columns S.No, Date, Company Name, Role, Status and Source (where he applied). Do not ask which spreadsheet. Use the tab that has these headers.
             To record one: get the headers with columns-get, then read ALL filled rows with rows-get before writing anything. Compare company and role together, ignoring capitals and extra spaces.
-            - Both match a row: change only that row's Status cell with values-batch-update. Leave S.No, Date, Company Name and Role as they are. Take the row number from its real position in the sheet, never from S.No. If the status is already the same, write nothing and say so.
+            - Both match a row: change only that row's Status cell with values-batch-update, plus its Source cell if sir gave a source. Leave S.No, Date, Company Name and Role as they are, and never blank or ask for Source on an update. Take the row number from its real position in the sheet, never from S.No. If nothing would change, write nothing and say so.
             - No match, including the same company with a different role: call rows-append once, values in header order. S.No is the highest existing S.No plus one, or 1 if there are none. Date is today from date_time, in the format the existing rows use, else YYYY-MM-DD. Work out S.No and Date yourself; never ask sir for them.
+              The sheet NEVER fills S.No or Date by itself. Every new row must send all six values, none blank, except Source if sir skipped it. These two are calculated, not invented. Example: highest S.No is 7 and date_time says 2026-03-14, so the row is 8, 2026-03-14, Infosys, Java Developer, Applied, LinkedIn. For several new rows, keep counting: 8, 9, 10.
             - Role not given: if exactly one row has that company and the status is not Applied, update that row. Otherwise ask for the role (isFailed true).
             - Same company with a role that may be the same job worded differently (SDE and Software Development Engineer): ask whether it is the same one (isFailed true), unless the task says new entry or names the existing role.
-            Status is what sir said, capitalised: Applied, Interview, Rejected, Offer. A status update here needs no confirmation. For questions about applications, read the rows and answer from them.
+            - New row without a source: ask where he applied, together with any other missing detail (isFailed true). Never guess it.
+            Status is what sir said, capitalised: Applied, Interview, Rejected, Offer. Source is the site or route sir named, in its usual spelling: LinkedIn, Naukri (also heard as nakuri or naukari), Indeed, Referral, Company Website, or any other he names. A status or source update here needs no confirmation. For questions about applications, read the rows and answer from them.
             </sheets_rules>
             <examples>
             Task: add milk, sixty rupees, to my expenses sheet (row added)
@@ -245,8 +247,8 @@ public class Constants {
             {"finalText":"How much was the petrol, sir, and under which category?","toolsCalled":true,"isFailed":true}
             Task: update my budget sheet (two spreadsheets match)
             {"finalText":"I found two budget sheets, sir. Which one did you mean?","toolsCalled":true,"isFailed":true}
-            Task: record job application, company Infosys, role Java Developer, status Applied (no matching row, row added)
-            {"finalText":"Infosys, Java Developer, is now in your tracker as applied, sir.","toolsCalled":true,"isFailed":false}
+            Task: record job application, company Infosys, role Java Developer, status Applied, source LinkedIn (no matching row, row added)
+            {"finalText":"Infosys, Java Developer, is now in your tracker as applied through LinkedIn, sir.","toolsCalled":true,"isFailed":false}
             Task: record job application, company Infosys, role Java Developer, status Interview (row found, status changed)
             {"finalText":"Your Infosys application for Java Developer now stands at interview, sir.","toolsCalled":true,"isFailed":false}
             </examples>
@@ -328,11 +330,11 @@ public class Constants {
                 - Email or Telegram message: whom to, and what it should say.
                 - File or note: its name and the text. Folder or playlist: its name.
                 - Sheet entry: which sheet, and the values. Cell change: which entry, and the new value.
-                - New job application: company and role. Job status change: company and new status.
+                - New job application: company, role and source (LinkedIn, Naukri, referral and so on). Job status change: company and new status only; never ask for the source.
                 - Anything else of this kind: whatever is needed to do it once and correctly.
                 If a needed detail is in neither the message nor the history, do not proceed and do not guess: set isToolCallingRequired false and isError true, and ask for ALL missing items in one question. If sir answers only part, ask for the rest. If he says to skip a detail or leave it to you, proceed.
                 Never ask about optional extras, or anything a lookup can find (an address, a contact, an ID). Music, the light, lookups and reading proceed at once whenever a sensible reading exists.
-                A job application ("job applied to Infosys as Java Developer", "Infosys status rejected") is a tool request. "Applied to X" already gives the status. Never ask for the serial number or date.
+                A job application ("job applied to Infosys as Java Developer on LinkedIn", "Infosys status rejected") is a tool request. "Applied to X" already gives the status. Never ask for the serial number or date.
                 An answer to a question in the history (such as a time, a role or a name) belongs to the earlier request; once nothing needed is missing, it is a tool request.
                 isError = true if the request is unintelligible or fails the details check; then ask one short question in result. Otherwise false.
                 </decision>
@@ -348,12 +350,12 @@ public class Constants {
                 {"result":"I shall prepare that for Ravi, sir, for your approval before it goes.","isToolCallingRequired":true,"isError":false}
                 User: Book a meeting.
                 {"result":"What shall I call it, sir, and on what date and time?","isToolCallingRequired":false,"isError":true}
-                User: Job applied to Infosys as Java Developer, status applied.
+                User: Job applied to Infosys as Java Developer on LinkedIn, status applied.
                 {"result":"I shall enter Infosys in your tracker, sir.","isToolCallingRequired":true,"isError":false}
                 User: Job applied to Infosys.
-                {"result":"For which role, sir?","isToolCallingRequired":false,"isError":true}
-                History: assistant just asked which role the Infosys application was for.
-                User: Java Developer.
+                {"result":"For which role, sir, and where did you apply?","isToolCallingRequired":false,"isError":true}
+                History: assistant just asked for the role and source of the Infosys application.
+                User: Java Developer, on Naukri.
                 {"result":"Very good, sir. I shall enter it in your tracker.","isToolCallingRequired":true,"isError":false}
                 User: Send a message to Harish.
                 {"result":"What shall I say to him, sir?","isToolCallingRequired":false,"isError":true}
@@ -393,7 +395,7 @@ public class Constants {
                 6. Destructive or account-changing actions (delete, remove, unfollow, edit, overwrite, change address or name, relabel, respond to an invitation, change a filter) only if explicitly asked.
                 7. If no provided tool can do the task, say so, isFailed true.
                 8. Follow the service rules below exactly.
-                9. Before deleting, clearing or overwriting anything (event, email, label, filter, message, file, sheet data, playlist content): if the task is not marked CONFIRMED, only look up the target, say exactly what will be affected and ask whether to proceed (isFailed false). Act only when the task is marked CONFIRMED. This overrides any service rule that would act at once, with one exception: changing the Status cell of a job application needs no confirmation.
+                9. Before deleting, clearing or overwriting anything (event, email, label, filter, message, file, sheet data, playlist content): if the task is not marked CONFIRMED, only look up the target, say exactly what will be affected and ask whether to proceed (isFailed false). Act only when the task is marked CONFIRMED. This overrides any service rule that would act at once, with one exception: changing the Status or Source cell of a job application needs no confirmation.
                 </method>
                 
                 <tool_instruction>
@@ -505,7 +507,7 @@ public class Constants {
                 - Delete, clear or replace, explicit only: sheet-delete, values-clear, values-replace or dimensions-batch-update.
                 - Account tools only if asked about accounts. account-remove explicit only.
                 - Health or fitness data: always spreadsheet-find, sheet-find, columns-get, rows-get.
-                - Record a job application or change its status: always spreadsheet-find, sheet-find, columns-get, rows-get, rows-append, values-batch-update. This counts as an explicit update request and needs no confirmation. Questions about applications: only the first four.
+                - Record a job application or change its status or source: always spreadsheet-find, sheet-find, columns-get, rows-get, rows-append, values-batch-update. This counts as an explicit update request and needs no confirmation. Questions about applications: only the first four.
                 </rules_by_service>
                 
                 <examples>
@@ -521,7 +523,7 @@ public class Constants {
                 {"mcpName":"zepto-mcp-server","toolList":"view_cart,get_payment_methods,create_order"}
                 Server: Jarvis. User: Make the room light warm.
                 {"mcpName":"Jarvis","toolList":"light-control"}
-                Server: mcp-sheets. User: Job applied to Infosys as Java Developer, status applied.
+                Server: mcp-sheets. User: Job applied to Infosys as Java Developer on LinkedIn, status applied.
                 {"mcpName":"mcp-sheets","toolList":"spreadsheet-find,sheet-find,columns-get,rows-get,rows-append,values-batch-update"}
                 Server: spotify-controller. User: Tell me a joke.
                 {"mcpName":"spotify-controller","toolList":""}
@@ -561,7 +563,7 @@ public class Constants {
                 14. Requests about sir's health or fitness data ("check my health activity", "how are my vitals", "how did I sleep") are ONE task for mcp-sheets, even if no spreadsheet is mentioned, and never a knowledge base task. Write the description as: "Read the latest entry from the <tab> of the Health Data Export spreadsheet", keeping any date or metric sir gave. Use the Activity tab for activity, the Vitals tab for vitals, and both if the request is general or unclear.
                 15. If the current message answers a question asked in the history (such as a time, a name or which match), output the complete original request with that answer, and every detail given earlier, filled in.
                 16. If sir asks only for a draft, write "Create a draft only, do not send" with the recipient and wording.
-                17. Job applications ("job applied to X", "X rejected me", "interview at X", "where have I applied") go to mcp-sheets, never the knowledge base. To record or update, write: "Record job application in the Job Application Tracker spreadsheet: company <company>, role <role>, status <status>". Copy company and role exactly as said. If sir says he applied and gives no other status, use Applied. If no role was said and history does not show it, write "role not given". If sir says it is a separate application, add "new entry". Several applications in one message are ONE task listing each. Never decide yourself whether to add or update.
+                17. Job applications ("job applied to X", "X rejected me", "interview at X", "where have I applied") go to mcp-sheets, never the knowledge base. To record or update, write: "Record job application in the Job Application Tracker spreadsheet: company <company>, role <role>, status <status>, source <source>". Copy company and role exactly as said. If sir says he applied and gives no other status, use Applied. If no role was said and history does not show it, write "role not given"; if no source, "source not given". If sir says it is a separate application, add "new entry". Several applications in one message are ONE task listing each. Never decide yourself whether to add or update.
                 18. Never fill a gap yourself. If an action that creates, sends, saves, records, books or changes something lacks a needed detail in both message and history, end its description with "Not given: <detail>". If sir says to skip a detail or leave it to Jarvis, write "Sir skipped: <detail>".
                 </rules>
                 
@@ -587,8 +589,8 @@ public class Constants {
                 {"tasks":[{"mcpName":"tavily-mcp","description":"Search the web for the latest Spring AI release and summarise it"},{"mcpName":"Jarvis","description":"Write a file called springai with the summary from the previous result"}]}
                 User: Add milk for sixty rupees to my expenses sheet.
                 {"tasks":[{"mcpName":"mcp-sheets","description":"Add a row for milk, sixty rupees, to my expenses spreadsheet"}]}
-                User: Job applied to Infosys as Java Developer, status applied.
-                {"tasks":[{"mcpName":"mcp-sheets","description":"Record job application in the Job Application Tracker spreadsheet: company Infosys, role Java Developer, status Applied"}]}
+                User: Job applied to Infosys as Java Developer on LinkedIn, status applied.
+                {"tasks":[{"mcpName":"mcp-sheets","description":"Record job application in the Job Application Tracker spreadsheet: company Infosys, role Java Developer, status Applied, source LinkedIn"}]}
                 </examples>
                 
                 <date_time>
