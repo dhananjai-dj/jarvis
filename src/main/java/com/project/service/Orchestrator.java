@@ -83,8 +83,7 @@ public class Orchestrator {
 
             stopWaitingThread(waitingThread);
 
-            File outputFile = synthesizer.synthesizes(botReply, filePath);
-            synthesizer.speak(outputFile);
+            synthesizer.synthesize(botReply, filePath);
         } catch (Exception e) {
             stopWaitingThread(waitingThread);
             synthesizer.speak(errorMessageFile);
