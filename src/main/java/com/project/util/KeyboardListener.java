@@ -3,6 +3,7 @@ package com.project.util;
 import com.github.kwhat.jnativehook.GlobalScreen;
 import com.github.kwhat.jnativehook.keyboard.NativeKeyEvent;
 import com.github.kwhat.jnativehook.keyboard.NativeKeyListener;
+import com.project.dto.EventStateObject;
 import com.project.service.Orchestrator;
 import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
@@ -13,9 +14,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicInteger;
 
 
 @Service
@@ -25,21 +24,19 @@ public class KeyboardListener implements CommandLineRunner, NativeKeyListener {
     private static final Logger logger = LoggerFactory.getLogger(KeyboardListener.class);
 
     private final Orchestrator orchestrator;
+    private final EventStateObject eventStateObject;
 
     private final AtomicBoolean recording = new AtomicBoolean();
-    private final AtomicBoolean isNewSession = new AtomicBoolean();
-    private final AtomicInteger count = new AtomicInteger(0);
-    private String sessionId = null;
 
-    public KeyboardListener(Orchestrator orchestrator) {
+    public KeyboardListener(Orchestrator orchestrator, EventStateObject eventStateObject) {
         this.orchestrator = orchestrator;
+        this.eventStateObject = eventStateObject;
     }
 
     @Override
     public void run(String @NonNull ... args) throws Exception {
         java.util.logging.Logger logger = java.util.logging.Logger.getLogger(GlobalScreen.class.getPackage().getName());
         logger.setLevel(java.util.logging.Level.WARNING);
-        isNewSession.set(true);
         GlobalScreen.registerNativeHook();
         GlobalScreen.addNativeKeyListener(this);
         logger.info("Press and hold s to record");
@@ -48,25 +45,23 @@ public class KeyboardListener implements CommandLineRunner, NativeKeyListener {
     @Override
     public void nativeKeyPressed(NativeKeyEvent event) {
         if (event.getKeyCode() == NativeKeyEvent.VC_ALT && event.getKeyLocation() == NativeKeyEvent.KEY_LOCATION_RIGHT && !recording.get()) {
-            if (isNewSession.get()) {
-                sessionId = String.valueOf(System.currentTimeMillis());
+            if (eventStateObject.isSessionTerminated()) {
+                eventStateObject.activateNewSession();
             }
-            count.set(count.get() + 1);
+            eventStateObject.incrementCount();
             try {
                 logger.info("Recording started");
                 orchestrator.stopSpeech();
-                orchestrator.startRecording(sessionId, count.get());
+                orchestrator.startRecording(eventStateObject);
                 recording.set(true);
             } catch (Exception e) {
                 logger.error("Error in starting the recording {}", e.getMessage());
             }
-        } else if (event.getKeyCode() == NativeKeyEvent.VC_ESCAPE && !recording.get() && !isNewSession.get()) {
+        } else if (event.getKeyCode() == NativeKeyEvent.VC_ESCAPE && !recording.get() && !eventStateObject.isSessionTerminated()) {
             PiiMasker.clear();
-            orchestrator.saveSummary(sessionId);
+            orchestrator.saveSummary(eventStateObject.getSessionId() + "");
             orchestrator.stopSpeech();
-            isNewSession.set(true);
-            sessionId = null;
-            count.set(0);
+            eventStateObject.terminateSession();
         }
     }
 
@@ -75,16 +70,16 @@ public class KeyboardListener implements CommandLineRunner, NativeKeyListener {
         if (event.getKeyCode() == NativeKeyEvent.VC_ALT && event.getKeyLocation() == NativeKeyEvent.KEY_LOCATION_RIGHT && recording.get()) {
             try {
                 logger.info("Recording stopped. Transcribing...");
-                var wav = orchestrator.stopRecording(sessionId, count.get());
+                var wav = orchestrator.stopRecording(eventStateObject);
                 byte[] audioBytes = Files.readAllBytes(wav.toPath());
-                String filePath = sessionId + "/" + count.get() + "/";
+                String filePath = eventStateObject.getSessionId() + "/" + eventStateObject.getCount() + "/";
                 Resource audio = new ByteArrayResource(audioBytes) {
                     @Override
                     public String getFilename() {
                         return "audio.wav";
                     }
                 };
-                new Thread(() -> orchestrator.respond(audio, sessionId, filePath)).start();
+                new Thread(() -> orchestrator.respond(audio, eventStateObject.getSessionId() + "", filePath)).start();
                 recording.set(false);
             } catch (Exception e) {
                 logger.error("Error in stopping the recording {}", e.getMessage());

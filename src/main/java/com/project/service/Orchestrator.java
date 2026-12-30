@@ -3,6 +3,7 @@ package com.project.service;
 import com.google.common.io.Files;
 import com.project.dao.entities.Conversation;
 import com.project.dao.entities.Role;
+import com.project.dto.EventStateObject;
 import com.project.dto.requests.RAGRequest;
 import com.project.dto.response.JarvisResponse;
 import com.project.util.Constants;
@@ -75,13 +76,13 @@ public class Orchestrator {
         }
     }
 
-    public void startRecording(String sessionId, int conversationCount) {
-        logger.info("Recording started for the session {} with conversation of count {}", sessionId, conversationCount);
+    public void startRecording(EventStateObject eventStateObject) {
+        logger.info("Recording started for the session {} with conversation of count {}", eventStateObject.getSessionId(), eventStateObject.getCount());
         recordingService.startRecording();
     }
 
-    public File stopRecording(String sessionId, int conversationCount) {
-        logger.info("Recording stopped for the session {} with conversation of count {}", sessionId, conversationCount);
+    public File stopRecording(EventStateObject eventStateObject) {
+        logger.info("Recording stopped for the session {} with conversation of count {}", eventStateObject.getSessionId(), eventStateObject.getCount());
         return recordingService.stopRecording();
     }
 
