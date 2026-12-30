@@ -77,7 +77,7 @@ public class Synthesizer {
                 logger.error("Got empty audio from synthesiser for the content {}", text);
                 return;
             }
-            String objectKey = folderPath + "/" + Constants.OUTPUT_RECORDING_FILE_NAME;
+            String objectKey = folderPath + Constants.OUTPUT_RECORDING_FILE_NAME;
             s3Service.uploadAudioFile(objectKey, audioBytes);
             speak(audioBytes);
         } catch (Exception e) {

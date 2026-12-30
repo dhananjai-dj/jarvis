@@ -60,8 +60,9 @@ public class Orchestrator {
         Thread waitingThread = getWaitingThread();
         waitingThread.start();
         try {
-            String userQuery = getUserQuery(filePath, object);
-            saveUserConversation(sessionId, userQuery, filePath);
+            String fileKey = filePath + Constants.INPUT_RECORDING_FILE_NAME;
+            String userQuery = getUserQuery(fileKey, object);
+            saveUserConversation(sessionId, userQuery, fileKey);
             JarvisResponse llmOutput = handleUserQuery(sessionId, userQuery);
             logger.info("Output from ml: {}", llmOutput);
             String jarvisReply = PiiMasker.unMaskValue(llmOutput.result());
