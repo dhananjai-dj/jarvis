@@ -51,9 +51,9 @@ public class Orchestrator {
         this.cacheService = cacheService;
         this.sessionService = sessionService;
         this.recordingService = recordingService;
+        this.transcriptionModel = transcriptionModel;
         this.conversationService = conversationService;
         this.queryExecutionService = queryExecutionService;
-        this.transcriptionModel = transcriptionModel;
     }
 
     public void respond(File wav, String sessionId, String filePath, boolean isNewSession) {
@@ -74,32 +74,13 @@ public class Orchestrator {
         );
         waitingThread.start();
         try {
-            String userQuery;
-            if (audio != null) {
-                userQuery = transcriptionModel.transcribe(audio);
-                s3Service.uploadAudioFile(filePath, audio.getContentAsByteArray());
-            } else {
-                userQuery = transcriptionModel.transcribe(new FileSystemResource(wav));
-                s3Service.uploadAudioFile(filePath, Files.toByteArray(wav));
-            }
-            if (StringUtils.isEmpty(userQuery)) {
-                throw new RuntimeException("Empty transcriber response !!!");
-            }
-            userQuery = PiiMasker.maskValue(userQuery);
-            if (isNewSession) {
-                sessionService.createSession(sessionId, userQuery);
-            }
-
+            String userQuery = getUserQuery(filePath, audio, wav);
             saveUserConversation(sessionId, userQuery, filePath);
-
             JarvisResponse llmOutput = handleUserQuery(sessionId, userQuery);
             logger.info("Output from ml: {}", llmOutput);
-
-            String botReply = PiiMasker.unMaskValue(llmOutput.result());
-
+            String jarvisReply = PiiMasker.unMaskValue(llmOutput.result());
             stopWaitingThread(waitingThread);
-
-            synthesizer.synthesize(botReply, filePath);
+            synthesizer.synthesize(jarvisReply, filePath);
         } catch (Exception e) {
             stopWaitingThread(waitingThread);
             synthesizer.speak(errorMessageFile);
@@ -119,10 +100,6 @@ public class Orchestrator {
 
     public void stopSpeech() {
         synthesizer.stopSpeaking();
-    }
-
-    public boolean isSpeaking() {
-        return synthesizer.isSpeaking();
     }
 
     public void saveSummary(String sessionId) {
@@ -153,6 +130,26 @@ public class Orchestrator {
                 .filePath(filePath)
                 .build();
         conversationService.saveConversation(userConversation);
+    }
+
+    private String getUserQuery(String filePath, Resource audio, File wav) {
+        String userQuery = null;
+        try {
+            if (audio != null) {
+                userQuery = transcriptionModel.transcribe(audio);
+                s3Service.uploadAudioFile(filePath, audio.getContentAsByteArray());
+            } else {
+                userQuery = transcriptionModel.transcribe(new FileSystemResource(wav));
+                s3Service.uploadAudioFile(filePath, Files.toByteArray(wav));
+            }
+            if (StringUtils.isEmpty(userQuery)) {
+                throw new RuntimeException("Empty transcriber response !!!");
+            }
+            userQuery = PiiMasker.maskValue(userQuery);
+        } catch (Exception e) {
+            logger.error("Error in fetching user query {}", e.getMessage());
+        }
+        return userQuery;
     }
 
     private String getHistoryBlock(String sessionId) {
