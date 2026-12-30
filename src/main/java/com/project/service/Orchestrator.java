@@ -12,7 +12,6 @@ import com.project.util.Synthesizer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.openai.OpenAiAudioTranscriptionModel;
-import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
@@ -56,11 +55,7 @@ public class Orchestrator {
         this.queryExecutionService = queryExecutionService;
     }
 
-    public void respond(File wav, String sessionId, String filePath, boolean isNewSession) {
-        respond(null, wav, sessionId, filePath, isNewSession);
-    }
-
-    public void respond(Resource audio, File wav, String sessionId, String filePath, boolean isNewSession) {
+    public void respond(Object object, String sessionId, String filePath) {
         synthesizer.resetStop();
         Thread waitingThread = new Thread(
                 () -> {
@@ -74,7 +69,7 @@ public class Orchestrator {
         );
         waitingThread.start();
         try {
-            String userQuery = getUserQuery(filePath, audio, wav);
+            String userQuery = getUserQuery(filePath, object);
             saveUserConversation(sessionId, userQuery, filePath);
             JarvisResponse llmOutput = handleUserQuery(sessionId, userQuery);
             logger.info("Output from ml: {}", llmOutput);
@@ -132,13 +127,13 @@ public class Orchestrator {
         conversationService.saveConversation(userConversation);
     }
 
-    private String getUserQuery(String filePath, Resource audio, File wav) {
+    private String getUserQuery(String filePath, Object object) {
         String userQuery = null;
         try {
-            if (audio != null) {
+            if (object instanceof Resource audio) {
                 userQuery = transcriptionModel.transcribe(audio);
                 s3Service.uploadAudioFile(filePath, audio.getContentAsByteArray());
-            } else {
+            } else if (object instanceof File wav) {
                 userQuery = transcriptionModel.transcribe(new FileSystemResource(wav));
                 s3Service.uploadAudioFile(filePath, Files.toByteArray(wav));
             }

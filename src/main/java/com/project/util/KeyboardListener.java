@@ -77,7 +77,6 @@ public class KeyboardListener implements CommandLineRunner, NativeKeyListener {
                 logger.info("Recording stopped. Transcribing...");
                 var wav = orchestrator.stopRecording(sessionId, count.get());
                 byte[] audioBytes = Files.readAllBytes(wav.toPath());
-                boolean sessionState = isNewSession.getAndSet(false);
                 String filePath = Constants.RECORDING_PATH_PREFIX + sessionId + "/" + count.get() + "/" + Constants.INPUT_RECORDING_FILE_NAME;
                 Resource audio = new ByteArrayResource(audioBytes) {
                     @Override
@@ -85,7 +84,7 @@ public class KeyboardListener implements CommandLineRunner, NativeKeyListener {
                         return "audio.wav";
                     }
                 };
-                new Thread(() -> orchestrator.respond(audio, null, sessionId, filePath, sessionState)).start();
+                new Thread(() -> orchestrator.respond(audio, sessionId, filePath)).start();
                 recording.set(false);
             } catch (Exception e) {
                 logger.error("Error in stopping the recording {}", e.getMessage());

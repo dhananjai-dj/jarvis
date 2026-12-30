@@ -359,7 +359,7 @@ public class AudioListener {
             }
             logger.info("Saved utterance to {} ({} bytes)", wav, pcm.length);
             orchestratorThread.submit(() ->
-                    orchestrator.respond(wav.toFile(), sessionId, wav.getParent().toString(), false)
+                    orchestrator.respond(wav.toFile(), sessionId, wav.getParent().toString())
             );
         } catch (Exception e) {
             logger.error("Error converting PCM to WAV", e);
